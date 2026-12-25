@@ -8,7 +8,19 @@ Drei eigenständige Bots, ein gemeinsamer Prozess auf dem Hoster:
 | **Krynex Updates** | nur Executor-/Release-Updates (`manifest.json`) | `1585799321570250865` |
 | **Roblox Updates** | nur offizielle Roblox-Updates | `1585799807191093422` |
 
-Tokens stehen **nur** in `discord-bots/.env` (lokal, per `.gitignore` ausgeschlossen) und auf dem Hoster in den **Environment Variables** — niemals im Code oder Git.
+Tokens stehen **nur** in `discord-bots/.env` (lokal, per `.gitignore` ausgeschlossen) und in den **Secrets / Environment Variables** des Hosters — niemals im Code oder Git.
+
+---
+
+## 0. Dauerhaft 24/7 ohne eigenen PC — GitHub Actions (bereits eingerichtet)
+
+- Workflow: `.github/workflows/krynex-bots.yml`, Repository `Prime-bit1/krynex-discord-bots` (öffentlich, damit die kostenlosen Actions-Minuten unbegrenzt sind — im Code stehen keine Tokens).
+- Tokens liegen als Actions-Secrets: `DISCORD_SETUP_BOT_TOKEN`, `DISCORD_UPDATE_BOT_TOKEN`, `DISCORD_ROBLOX_BOT_TOKEN`.
+- Ablauf: alle 5 h startet ein Lauf `node scripts/all-in-one.mjs` für ~5 h 45 min (`timeout --signal=TERM 20700s`). Der Job-Timeout liegt bei 350 min. Ein neuer Lauf wartet in der Queue (`concurrency: krynex-bots`), sobald der laufende endet, startet er in Sekunden — die Gateway-Verbindungen laufen also durch.
+- State (`data/`: `setup-result.json`, Ticket-/Giveaway-Stores, angekündigte Versionen) wird am Job-Ende in den Actions-Cache gelegt und beim nächsten Lauf wiederhergestellt. Fehlt der Cache (erster Lauf), greifen die Seeds aus `config/seed-data/`.
+- Keepalive: Der Workflow schreibt einmal im Monat `.github/keepalive.txt`, damit GitHub geplante Workflows nach 60 Tagen Inaktivität nicht abschaltet.
+- Manuell starten: **GitHub → Actions → krynex-bots → Run workflow** (Branch `main`).
+- Achtung: Nie gleichzeitig den lokalen Windows-Task `KRYNEX-DiscordBots` laufen lassen — zwei Instanzen mit denselben Tokens beantworten Slash-Commands doppelt.
 
 ---
 

@@ -212,7 +212,18 @@ Mention-Spam enthält zusätzlich Timeout.
 
 ## 5. Dauerhaft online (24/7)
 
-> **Cloud-Hosting (PC darf aus sein, 24/7):** siehe [DEPLOY.md](DEPLOY.md) — DigitalyCloud Bot Free (256 MB, 1 Deployment, kein Sleep, keine Renewals) mit scripts/all-in-one.mjs (alle drei Bots in einem Prozess, ~89 MB). Inklusive Invite-Links, Environment Variables und alternativem Bot-Hosting.net-Setup.
+> **GitHub Actions (standardmäßig aktiv, PC darf aus sein, 0 €):**
+> `.github/workflows/krynex-bots.yml` startet `scripts/all-in-one.mjs` alle 5 h
+> für ~5 h 45 min (Schedule + manueller Run, State über Actions-Cache), sodass
+> die drei Bots durchgehend verbunden bleiben. Voraussetzung: öffentliches Repo
+> (unbegrenzte kostenlose Minuten; keine Tokens im Code, Tokens liegen als
+> Actions-Secrets). Manuell startbar unter Actions → **krynex-bots** → Run
+> workflow. Repo wieder privat? Dann braucht es einen Host mit 24/7-Support —
+> siehe [DEPLOY.md](DEPLOY.md) (DigitalyCloud Bot Free / Bot-Hosting.net).
+>
+> **Eigener PC als Fallback:** `scripts/install-persistent.ps1` registriert die
+> geplante Aufgabe `KRYNEX-DiscordBots`. Vorher die laufende Actions-Ausführung
+> abbrechen, sonst antworten zwei Instanzen auf dieselben Slash-Commands.
 
 Der Runner `scripts/start-all.mjs` startet alle drei Bots, schreibt Logs nach
 `data/logs/bots.log` (Rotation bei 5 MB) und startet abgestürzte Bots nach 3 s

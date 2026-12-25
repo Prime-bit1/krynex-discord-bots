@@ -338,7 +338,11 @@ export function buildCommandsPanel() {
         '`/security quarantine user:<member> reason:<text>` — strip roles + 24h timeout.',
         '`/security repair` — re-apply the setup after tampering or accidental deletions.'
       ].join('\n'), inline: false },
-      { name: '✨ Always on', value: 'AutoMod · anti-spam · anti-raid · anti-nuke audit watcher · anti-bot join gate · honeypot · welcome messages · automatic channel/role repair.' },
+      { name: '📣 Invite & grow', value: [
+        '`/invite` — your personal tracked invite link + copy-ready share text.',
+        '`/invites [member]` — real join count and top-inviter leaderboard (actual Discord accounts only).'
+      ].join('\n'), inline: false },
+      { name: '✨ Always on', value: 'AutoMod · anti-spam · anti-raid · anti-nuke audit watcher · anti-bot join gate · honeypot · welcome messages · invite attribution · automatic channel/role repair.' },
       { name: '🔔 Ping roles', value: 'Press **📡 KRYNEX updates** or **🎮 Roblox updates** below to add or remove that notification role for yourself. No ping spam — toggle any time.' }
     )
     .setFooter({ text: 'KRYNEX · Commands' });
