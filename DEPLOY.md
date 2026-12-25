@@ -80,6 +80,18 @@ KRYNEX_ENABLE_MESSAGE_CONTENT=true
 
 6. **Deploy** → Logs prüfen: `all-in-one`, `logged in as Krynex#5487`, `Krynex Updates#0057`, `Roblox Updates#0915`.
 
+Nach `/setup` zusätzlich diese IDs aus dem Server setzen (Rechtsklick → „ID kopieren“ mit aktiviertem Entwicklermodus), damit die Feeds und Logs auch nach einem Cloud-Redeploy mit leerem `data/`-Ordner weiter funktionieren:
+
+```
+DISCORD_GUILD_ID=<Server-ID>
+DISCORD_UPDATE_CHANNEL_ID=<#krynex-updates>
+DISCORD_UPDATES_ROLE_ID=<Rolle Updates>
+DISCORD_ROBLOX_CHANNEL_ID=<#roblox-updates>
+DISCORD_ROBLOX_ROLE_ID=<Rolle Roblox>
+```
+
+Hinweis: Auf Hostern ohne persistentes Volume gehen `data/setup-result.json`, Giveaway-/Ticket-State und die lokalen Transcript-Dateien bei einem Redeploy verloren — Discord-Channels und Nachrichten bleiben, und die Bots finden ihre Channels/Rollen über Namen bzw. die Env-IDs wieder. Ein bereits bezahltes kleines Volume oder der eigene PC (`scripts/install-persistent.ps1`) erhält den State dauerhaft.
+
 Jeder Push auf `main` deployt automatisch neu. Die Bots laufen rund um die Uhr, unabhängig von deinem PC.
 
 ### Alternative: Bot-Hosting.net Free
