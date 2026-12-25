@@ -9,8 +9,8 @@
  * hidden from member channels, so new users must press Verify to get Member.
  */
 import {
-  AttachmentBuilder, ChannelType, EmbedBuilder, Events, MessageFlags,
-  PermissionFlagsBits, SlashCommandBuilder, time
+  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
+  Events, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, time
 } from 'discord.js';
 import fs from 'node:fs';
 import path from 'node:path';
