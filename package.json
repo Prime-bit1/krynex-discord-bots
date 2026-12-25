@@ -1,0 +1,24 @@
+{
+  "name": "krynex-discord-bots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three independent Discord bots for KRYNEX: /setup server builder, signed-release announcer and Roblox update watcher.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "setup-bot": "node setup-bot/index.js",
+    "update-bot": "node update-bot/index.js",
+    "roblox-bot": "node roblox-bot/index.js",
+    "start": "node scripts/all-in-one.mjs",
+    "start-all": "node scripts/start-all.mjs",
+    "start-aio": "node scripts/all-in-one.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "apply-setup": "node scripts/apply-setup.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "discord.js": "^14.29.0"
+  }
+}

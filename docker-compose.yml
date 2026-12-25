@@ -1,0 +1,12 @@
+services:
+  krynex-bots:
+    build: .
+    container_name: krynex-discord-bots
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - KRYNEX_BOT_DATA_DIR=/app/data
+    volumes:
+      - ./data:/app/data
+    # No ports are exposed: the bots only make outbound connections.

@@ -1,0 +1,24 @@
+[Unit]
+Description=KRYNEX Discord bot (%i)
+Documentation=https://prime-bit1.github.io/krynex/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust the two paths if the repository lives elsewhere for this user.
+WorkingDirectory=%h/krynex/discord-bots
+ExecStart=/usr/bin/env node %h/krynex/discord-bots/%i/index.js
+Restart=always
+RestartSec=5
+# The bots read discord-bots/.env themselves; EnvironmentFile is optional.
+EnvironmentFile=-%h/krynex/discord-bots/.env
+# Hardening (the bots only need outbound HTTPS and their local data folder).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=%h/krynex/discord-bots/data
+
+[Install]
+WantedBy=default.target
