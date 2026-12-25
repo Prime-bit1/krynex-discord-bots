@@ -345,7 +345,9 @@ async function closeTicket(interaction) {
     }
   }
   try {
-    const opener = await guild.members.fetch(t.userId).catch(() => null);
+    // Users.fetch works even when the opener already left the guild; fall back to the member object.
+    const opener = await interaction.client.users.fetch(t.userId)
+      .catch(() => guild.members.fetch(t.userId).catch(() => null));
     if (opener) {
       await opener.send({
         content: `📄 Your **${ticketType(t.type).label}** ticket in **${guild.name}** was closed by ${member.user.tag}.\nReason: ${closeReason}\nHere is your private transcript:`,

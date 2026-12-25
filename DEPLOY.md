@@ -16,14 +16,14 @@ Tokens stehen **nur** in `discord-bots/.env` (lokal, per `.gitignore` ausgeschlo
 
 1. **Krynex (Hauptbot) zuerst** — er braucht Administrator, damit `/setup` Rollen, Channels und Rechte setzen kann:
 
-   https://discord.com/api/oauth2/authorize?client_id=1585800101685891235&permissions=8&scope=bot%20applications.commands
+   https://discord.com/api/oauth2/authorize?client_id=1585800101685891235&permissions=8&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
 
-2. Im Server `/setup` ausführen (nur Founder/Admin). Der Bot baut alles auf: Rollen, Kategorien, Channels, AutoMod, Verify-/Ticket-Panels, `#ticket-logs`, Rechte (nur Founder/Admin schreiben in `#announcements`) und postet danach **Invite-Buttons** für die zwei Update-Bots.
+2. Im Server `/setup` ausführen (nur Founder/Admin). Der Bot baut alles auf: Rollen, Kategorien, Channels, AutoMod, Verify-/Ticket-Panels, `#ticket-logs`, Rechte (nur Founder/Admin schreiben in `#announcements`), legt einen permanenten Server-Invite an und postet danach **Invite-Buttons** für die zwei Update-Bots.
 
 3. Alternativ die zwei Update-Bots direkt einladen (Rechte: Nachrichten senden, Links einbetten, Reaktionen):
 
-   - Krynex Updates: https://discord.com/api/oauth2/authorize?client_id=1585799321570250865&permissions=85056&scope=bot%20applications.commands
-   - Roblox Updates: https://discord.com/api/oauth2/authorize?client_id=1585799807191093422&permissions=85056&scope=bot%20applications.commands
+   - Krynex Updates: https://discord.com/api/oauth2/authorize?client_id=1585799321570250865&permissions=85056&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
+   - Roblox Updates: https://discord.com/api/oauth2/authorize?client_id=1585799807191093422&permissions=85056&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
 
 Nach dem Einladen verbinden sich die Bots mit den Channels aus `data/setup-result.json` (bei Cloud-Hosting nach `/setup` einmal neu starten, damit die State-Datei frisch geladen wird).
 
