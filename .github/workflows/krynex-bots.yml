@@ -75,7 +75,8 @@ jobs:
         if: always() && github.event_name == 'schedule'
         run: |
           file=.github/keepalive.txt
-          if [ ! -f "$file" ] || [ $(( $(date +%s) - $(stat -c %Y "$file") )) -gt 1209600 ]; then
+          pushed=$(git log -1 --format=%ct -- "$file" 2>/dev/null || echo 0)
+          if [ "$pushed" -eq 0 ] || [ $(( $(date +%s) - pushed )) -gt 1209600 ]; then
             date -u +%Y-%m-%dT%H:%M:%SZ > "$file"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
