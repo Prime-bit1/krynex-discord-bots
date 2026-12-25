@@ -11,4 +11,4 @@ COPY . .
 RUN mkdir -p /app/data
 VOLUME ["/app/data"]
 
-CMD ["node", "scripts/start-all.mjs"]
+CMD ["node", "scripts/all-in-one.mjs"]

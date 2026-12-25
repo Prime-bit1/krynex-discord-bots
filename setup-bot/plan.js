@@ -713,9 +713,9 @@ function buildChannels() {
       overwrites: [
         ov('@everyone', HIDDEN),
         ov('Unverified', HIDDEN),
-        ov('Member', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: false, UseExternalEmojis: false }),
-        ov('Updates', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: false, UseExternalEmojis: false }),
-        ov('Roblox', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: false, UseExternalEmojis: false }),
+        ov('Member', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: true, UseExternalEmojis: false }),
+        ov('Updates', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: true, UseExternalEmojis: false }),
+        ov('Roblox', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: true, AddReactions: false, ReadMessageHistory: true, UseExternalEmojis: false }),
         ov('Bots', { ViewChannel: true, SendMessages: true, SendMessagesInThreads: false, EmbedLinks: true, AttachFiles: false, AddReactions: false, ReadMessageHistory: true, UseExternalEmojis: false }),
         ov('Support', { ViewChannel: true, SendMessages: false, SendMessagesInThreads: false, EmbedLinks: false, AttachFiles: false, AddReactions: false, ReadMessageHistory: true }),
         ov('Moderator', { ViewChannel: true, SendMessages: false, SendMessagesInThreads: false, EmbedLinks: false, AttachFiles: false, AddReactions: false, ReadMessageHistory: true }),

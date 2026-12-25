@@ -7,7 +7,7 @@ zusätzlicher Bot-Token, kein zweiter Server-Bot nötig.
 | Bot | Ordner | Aufgabe |
 | --- | --- | --- |
 | **KRYNEX Setup** | `setup-bot/` | `/setup` baut und repariert den Server: Rollen, Kategorien, Channels, explizite Rechte, AutoMod, Panels, Verification, Tickets, Giveaways, Moderation und Security. |
-| **KRYNEX Update Feed** | `update-bot/` | Prüft das signierte `manifest.json` und postet jedes neue Release samt Changelog, Website-Link und Download-Button in `#krynex-updates`. |
+| **KRYNEX Update Feed** | `update-bot/` | Prüft das signierte `manifest.json` und postet jedes neue Release mit Changelog und einem Link zur Website in `#krynex-updates` (kein direkter Download-Link). |
 | **KRYNEX Roblox Watch** | `roblox-bot/` | Prüft die öffentliche Roblox-Version (`WindowsPlayer`) und postet jede neue Version in `#roblox-updates`. |
 
 Alle drei laufen mit eigenem Token als eigener Prozess. Verbunden sind sie über
@@ -186,12 +186,17 @@ und stellt beim Unlock die Overwrites exakt wieder her.
 ### ✅ Verification & 🎫 Tickets
 - Ein einziger Verify-Punkt: Button im `verify`-Channel (Welcome-Panel enthält
   keinen zweiten Verify-Button mehr).
-- Verify vergibt `Member`, entfernt `Unverified`, postet die Begrüßung in
-  `welcome` und loggt in `#mod-logs`.
+- Verify vergibt `Member`, entfernt `Unverified`, postet die Begrüßung (im
+  `welcome`-Channel oder als Fallback in `general`) und loggt in `#mod-logs`
+  (Fallback `#ticket-logs`).
 - Ticket-Panel mit 3 Themen; Ticket-Channels sind privat für den Opener + Staff;
-  Claim/Close-Buttons, Transcript als HTML in `#mod-logs`.
-- 🍯 Honeypot: Jede Nachricht dort wird automatisch sanktioniert (Rollen weg/
-  Kick je nach Konfiguration) und geloggt; Kanal ist für Unverified unsichtbar.
+  Claim/Close-Buttons, Transcript per DM an den Opener + als HTML in `#ticket-logs`.
+- 🔕 Ping-Rollen: Buttons im `bot-commands`-Panel togglen die Rollen `Updates`
+  und `Roblox` für Mitglieder (kein manuelles Rollen-Suchen).
+- 🚫 Download-Guard: Anhänge mit ausführbaren/Archiv-Endungen oder KRYNEX-/Loader-Namen
+  werden in diesem Server gelöscht; der Vorfall landet in `#ticket-logs`/`#mod-logs`.
+  Downloads laufen ausschließlich über die Website.
+- 🍯 Honeypot: Der Bot postet im Trap-Channel einen Köder („FREE KRYNEX ACCESS KEYS“). Jede Nachricht dort wird gelöscht und der Autor **softbanned** (Ban löscht die letzten 24 h Nachrichten, sofortiger Unban — kein permanenter Ban, Rejoin per Invite möglich); Vorfall landet in `#mod-logs`/`#ticket-logs`. Kanal ist für Unverified unsichtbar.
 
 ---
 

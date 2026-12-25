@@ -256,6 +256,24 @@ export function buildAnnouncementsPanel(channels = {}) {
   return { embeds: [embed] };
 }
 
+export function buildHoneypotBait() {
+  // Deliberate bait posted by the bot inside the trap channel. It stays in
+  // channel history (members get ReadMessageHistory) so a fresh member sees
+  // the tempting offer, posts, and gets softbanned by onHoneypot().
+  const embed = baseEmbed(COLORS.warn)
+    .setTitle('🎁 DROP · FREE KRYNEX ACCESS KEYS')
+    .setDescription([
+      '**100 KRYNEX keys** just landed for the community. 🎉',
+      '',
+      'Type anything in this channel and **Krynex** will DM you your key automatically.',
+      'First come, first served — the drop closes when the keys are gone.',
+      '',
+      '-# KRYNEX community drop · one message per account'
+    ].join('\n'))
+    .setFooter({ text: 'KRYNEX · Honeypot' });
+  return { embeds: [embed], allowedMentions: { parse: [] } };
+}
+
 export function buildGiveawayPanel(channels = {}) {
   const site = siteUrl();
   const embed = baseEmbed(COLORS.brand)
@@ -278,6 +296,19 @@ export function buildGiveawayPanel(channels = {}) {
     )
     .setFooter({ text: 'KRYNEX · Giveaways' });
   return { embeds: [embed] };
+}
+
+export const PING_ROLE_BUTTONS = [
+  { id: 'krynex:ping:updates', role: 'Updates', label: '📡 KRYNEX updates' },
+  { id: 'krynex:ping:roblox', role: 'Roblox', label: '🎮 Roblox updates' }
+];
+
+export function buildPingRoleRow() {
+  return new ActionRowBuilder().addComponents(
+    PING_ROLE_BUTTONS.map(b =>
+      new ButtonBuilder().setCustomId(b.id).setLabel(b.label).setStyle(ButtonStyle.Secondary)
+    )
+  );
 }
 
 export function buildCommandsPanel() {
@@ -307,10 +338,11 @@ export function buildCommandsPanel() {
         '`/security quarantine user:<member> reason:<text>` — strip roles + 24h timeout.',
         '`/security repair` — re-apply the setup after tampering or accidental deletions.'
       ].join('\n'), inline: false },
-      { name: '✨ Always on', value: 'AutoMod · anti-spam · anti-raid · anti-nuke audit watcher · anti-bot join gate · honeypot · welcome messages · automatic channel/role repair.' }
+      { name: '✨ Always on', value: 'AutoMod · anti-spam · anti-raid · anti-nuke audit watcher · anti-bot join gate · honeypot · welcome messages · automatic channel/role repair.' },
+      { name: '🔔 Ping roles', value: 'Press **📡 KRYNEX updates** or **🎮 Roblox updates** below to add or remove that notification role for yourself. No ping spam — toggle any time.' }
     )
     .setFooter({ text: 'KRYNEX · Commands' });
-  return { embeds: [embed] };
+  return { embeds: [embed], components: [buildPingRoleRow()] };
 }
 
 async function upsertPanel(guild, channelId, key, payload, previous) {
@@ -339,7 +371,8 @@ export async function postPanels(guild, plan, result) {
     welcome: channels.welcome && { channelId: channels.welcome, payload: buildWelcomePanel(channels) },
     announcements: channels.announcements && { channelId: channels.announcements, payload: buildAnnouncementsPanel(channels) },
     giveaways: channels.giveaways && { channelId: channels.giveaways, payload: buildGiveawayPanel(channels) },
-    commands: channels.commands && { channelId: channels.commands, payload: buildCommandsPanel(channels) }
+    commands: channels.commands && { channelId: channels.commands, payload: buildCommandsPanel(channels) },
+    honeypot: channels.honeypot && { channelId: channels.honeypot, payload: buildHoneypotBait() }
   };
   const panels = { ...(previous?.panels || {}) };
   const errors = [];

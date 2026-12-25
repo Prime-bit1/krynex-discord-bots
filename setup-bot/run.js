@@ -29,7 +29,7 @@ export async function runSetup(guild, { botClientIds = {}, inviteBots = true, ap
 
   let invite = null;
   try {
-    const inviteChannelId = result.channelIds.welcome || result.channelIds.general;
+    const inviteChannelId = result.channelIds.verify || result.channelIds.rules || result.channelIds.welcome || result.channelIds.general;
     const inviteChannel = inviteChannelId
       ? (guild.channels.cache.get(inviteChannelId) || await guild.channels.fetch(inviteChannelId).catch(() => null))
       : null;

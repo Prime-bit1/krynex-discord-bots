@@ -1,6 +1,7 @@
 /**
  * KRYNEX Update Feed Bot — announces every new signed KRYNEX release in your
- * Discord channel with version, changelog, website link and download button.
+ * Discord channel with version, changelog and a single website button —
+ * loader downloads are never linked directly from Discord.
  *
  * It reads the exact public manifest KRYNEX itself uses and never needs the
  * private signing key. Channel is taken from DISCORD_UPDATE_CHANNEL_ID or, if
@@ -13,7 +14,7 @@ import { dataPath, env, envBool, envInt, loadEnv, makeLogger } from '../shared/e
 import { JsonStore } from '../shared/state.js';
 import { deployCommands, tokenLooksValid } from '../shared/deploy.js';
 import { backoffMs } from '../shared/http.js';
-import { loaderUrl, shortVersion, siteUrl } from '../shared/manifest.js';
+import { shortVersion, siteUrl } from '../shared/manifest.js';
 import { loadSetupResult, resolveChannel } from '../shared/setupResult.js';
 import { EMBED_COLOR, checkAndAnnounce, fetchManifest, fmtDate, fmtSize } from './core.js';
 
@@ -197,7 +198,7 @@ async function handleStatus(interaction) {
       { name: 'Update channel', value: ch ? `<#${ch.id}> · source: ${ch.source}${ch.roleId ? ` · ping <@&${ch.roleId}>` : ''}` : 'Not configured — run `/setup` or set `DISCORD_UPDATE_CHANNEL_ID`', inline: false },
       { name: 'Last posted by this bot', value: latestAnnounce ? `**${latestAnnounce[0]}** · ${fmtDate(latestAnnounce[1].at)} · <#${latestAnnounce[1].channelId}>` : 'Nothing posted yet', inline: false },
       { name: 'Polling', value: `Every ${POLL_SECONDS}s · announce on start: ${ANNOUNCE_ON_START ? 'yes' : 'no'} · failures since start: ${failures}`, inline: false },
-      { name: 'Links', value: `[Website](${siteUrl()}) · [Manifest](${siteUrl()}manifest.json) · [Loader](${loaderUrl()})`, inline: false }
+      { name: 'Links', value: `[Website](${siteUrl()}) — all downloads and access go through the site.`, inline: false }
     )
     .setFooter({ text: 'Signed release channel · update bot only reads the public manifest' });
   await interaction.editReply({ embeds: [embed] });

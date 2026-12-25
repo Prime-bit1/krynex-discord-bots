@@ -65,10 +65,21 @@ async function replyEphemeral(interaction, content, extra = {}) {
 
 async function modLog(guild, embed) {
   try {
-    const chId = loadSetupResult()?.channels?.modLogs;
-    if (!chId) return;
-    const ch = guild.channels.cache.get(chId) || await guild.channels.fetch(chId).catch(() => null);
-    if (!ch || typeof ch.send !== 'function') return;
+    let ch = null;
+    const saved = loadSetupResult();
+    for (const key of ['modLogs', 'ticketLogs']) {
+      const chId = saved?.channels?.[key];
+      if (!chId) continue;
+      ch = guild.channels.cache.get(chId) || await guild.channels.fetch(chId).catch(() => null);
+      if (ch?.isTextBased?.()) break;
+      ch = null;
+    }
+    if (!ch) {
+      ch = guild.channels.cache.find(c =>
+        c.isTextBased?.() && ['mod-logs', 'ticket-logs'].includes(String(c.name || '').replace(/^[^A-Za-z0-9]+/, '').trim().toLowerCase())
+      ) || null;
+    }
+    if (!ch) return;
     await ch.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => {});
   } catch (e) {
     log.warn('mod log failed:', errText(e));

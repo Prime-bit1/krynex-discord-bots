@@ -5,10 +5,11 @@ import {
   buildGiveawayPayload, giveawayStats, GIVEAWAY_ID_PREFIX
 } from '../setup-bot/community.js';
 import { moderationCommands, MOD_COMMANDS } from '../setup-bot/moderation.js';
-import { protectorCommands } from '../setup-bot/protector.js';
+import { protectorCommands, softbanMember } from '../setup-bot/protector.js';
 import {
   buildTicketPanel, buildVerifyPanel, buildRulesPanel, buildWelcomePanel,
-  buildAnnouncementsPanel, buildGiveawayPanel, buildCommandsPanel
+  buildAnnouncementsPanel, buildGiveawayPanel, buildCommandsPanel, buildHoneypotBait,
+  buildPingRoleRow, PING_ROLE_BUTTONS
 } from '../setup-bot/automation.js';
 import {
   securityCommands, auditRule, createWindowCounter, hasAdminOnlyPermissions,
@@ -169,6 +170,15 @@ test('protector and panel builders work with the emoji channel layout', () => {
   for (const name of ['/setup', '/giveaway', '/ban', '/ipban', '/purge', '/security lockdown', '/security raid', '/security quarantine']) {
     assert.ok(commandText.includes(name), name);
   }
+  assert.ok(commands.fields.some(f => /Ping roles/.test(f.name) && /KRYNEX updates/.test(f.value)));
+  const commandsRow = buildCommandsPanel().components[0].toJSON();
+  assert.equal(commandsRow.components.length, PING_ROLE_BUTTONS.length);
+  for (const b of commandsRow.components) {
+    assert.ok(b.custom_id.startsWith('krynex:ping:'));
+    assert.ok(b.custom_id.length <= 100);
+  }
+  assert.deepEqual(PING_ROLE_BUTTONS.map(b => b.role), ['Updates', 'Roblox']);
+  assert.equal(buildPingRoleRow().components.length, 2);
 });
 
 test('security helpers: thresholds, escalation, counters and commands', () => {
@@ -218,4 +228,55 @@ test('security helpers: thresholds, escalation, counters and commands', () => {
   const stats = securityStats();
   assert.equal(typeof stats.lockdowns, 'number');
   assert.equal(typeof stats.threats, 'number');
+});
+
+test('honeypot bait looks like a real drop and is posted by the bot', () => {
+  const payload = buildHoneypotBait();
+  const embed = payload.embeds[0].toJSON();
+  assert.ok(embed.title.includes('FREE') || embed.title.includes('DROP'));
+  assert.ok(embed.description.includes('Type anything in this channel'));
+  assert.deepEqual(payload.allowedMentions, { parse: [] });
+  assert.equal(JSON.stringify(payload).includes('https://'), false);
+});
+
+test('softban: ban removes messages, then immediate unban (no permanent ban)', async () => {
+  const calls = [];
+  const member = { id: '42', tag: 'trap#0001', ban: async opts => calls.push(['ban', opts]) };
+  const guild = { members: { unban: async (id, reason) => calls.push(['unban', id, reason]) } };
+  const res = await softbanMember(guild, member);
+  assert.deepEqual(res, { ok: true, action: 'softbanned', banned: true });
+  assert.equal(calls[0][0], 'ban');
+  assert.equal(calls[0][1].deleteMessageSeconds, 86400);
+  assert.match(calls[0][1].reason, /honeypot/i);
+  assert.equal(calls[1][0], 'unban');
+  assert.equal(calls[1][1], '42');
+  assert.match(calls[1][2], /softban/i);
+
+  const failCalls = [];
+  const failMember = { id: '43', ban: async () => { failCalls.push('ban'); throw new Error('Missing Permissions'); } };
+  const failRes = await softbanMember({ members: { unban: async () => failCalls.push('unban') } }, failMember);
+  assert.equal(failRes.ok, false);
+  assert.equal(failRes.banned, false);
+  assert.match(failRes.action, /ban failed/);
+  assert.deepEqual(failCalls, ['ban']);
+
+  let unbanAttempts = 0;
+  const partial = await softbanMember(
+    { members: { unban: async () => { unbanAttempts += 1; throw new Error('nope'); } } },
+    { id: '44', ban: async () => {} },
+    'test', { attempts: 3, retryDelayMs: 0 }
+  );
+  assert.equal(partial.ok, true);
+  assert.equal(partial.unbanFailed, true);
+  assert.equal(unbanAttempts, 3);
+  assert.match(partial.action, /unban failed/);
+
+  let recovered = 0;
+  const retry = await softbanMember(
+    { members: { unban: async () => { recovered += 1; if (recovered < 2) throw new Error('flaky'); } } },
+    { id: '45', ban: async () => {} },
+    'test', { attempts: 3, retryDelayMs: 0 }
+  );
+  assert.equal(retry.action, 'softbanned');
+  assert.equal(recovered, 2);
 });

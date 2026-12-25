@@ -95,12 +95,21 @@ test('update feed announces once, dedupes, supports force and no-channel', async
   assert.match(embed.title, new RegExp(manifest.version.replace(/\./g, '\\.')));
   assert.equal(embed.url, 'https://krynex.test/');
   assert.equal(embed.description.includes('https://krynex.test/'), true);
-  assert.equal(embed.description.includes('KrynexLoader.exe'), true);
+  assert.equal(embed.description.includes('KrynexLoader.exe'), false);
+  assert.equal(embed.description.includes('downloads/'), false);
+  assert.equal(embed.description.includes('releases/'), false);
+  assert.equal(JSON.stringify(embed).includes('downloads/KrynexLoader.exe'), false);
+  assert.equal(JSON.stringify(embed).includes('https://krynex.test/downloads'), false);
+  assert.equal(JSON.stringify(embed).includes('https://krynex.test/releases'), false);
+  assert.equal(embed.fields.some(f => /https?:\/\//i.test(f.value)), false);
   assert.equal(embed.description.includes('V' + manifest.version.split('.')[0] + '.' + manifest.version.split('.')[1] + '.' + manifest.version.split('.')[2]), true);
   assert.match(embed.description, /restart the executor and install the update directly inside the app/i);
   assert.equal(embed.fields.some(f => f.name === "What's new" && f.value.includes('•')), true);
-  assert.equal(payload.components[0].toJSON().components.some(c => c.label === 'Open website' && c.url === 'https://krynex.test/'), true);
-  assert.equal(payload.components[0].toJSON().components.some(c => c.label === 'Download Loader' && c.url.includes('KrynexLoader.exe')), true);
+  const buttons = payload.components[0].toJSON().components;
+  assert.equal(buttons.length, 1);
+  assert.equal(buttons[0].label, 'Open KRYNEX website');
+  assert.equal(buttons[0].url, 'https://krynex.test/');
+  assert.equal(buttons.some(c => /Download Loader/i.test(c.label || '')), false);
   assert.equal(store.get('lastAnnouncedVersion'), manifest.version);
   assert.ok(store.get('announcedVersions')[manifest.version].messageId);
 

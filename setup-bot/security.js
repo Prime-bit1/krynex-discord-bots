@@ -672,8 +672,12 @@ async function handleAudit(client, entry) {
 
 export async function announceWelcome(guild, member) {
   const saved = loadSetupResult();
-  const chId = saved && saved.guildId === guild.id ? saved.channels?.welcome : null;
-  const ch = (chId && guild.channels.cache.get(chId)) || guild.channels.cache.find(c => /welcome/.test(c.name || ''));
+  const welcomeId = saved && saved.guildId === guild.id ? saved.channels?.welcome : null;
+  const generalId = saved && saved.guildId === guild.id ? saved.channels?.general : null;
+  const ch = (welcomeId && guild.channels.cache.get(welcomeId))
+    || guild.channels.cache.find(c => /welcome/.test(c.name || ''))
+    || (generalId && guild.channels.cache.get(generalId))
+    || guild.channels.cache.find(c => c.type === ChannelType.GuildText && /general/.test(matchKey(c.name || '').toLowerCase()));
   if (!ch || !ch.isTextBased?.()) return false;
   try {
     await ch.send({

@@ -1,0 +1,25 @@
+{
+  "lastVersion": "0.751.0.7511605",
+  "lastUpload": "version-52ce6b53b208434f",
+  "previousVersion": "0.751.0.7511602",
+  "announcedVersions": {
+    "0.751.0.7511602": {
+      "channelId": "1585465577521287291",
+      "messageId": "1585465707297116252",
+      "upload": "version-c1f9d027352b4852",
+      "at": "2026-12-24T01:14:41.449Z",
+      "manual": false
+    },
+    "0.751.0.7511605": {
+      "channelId": "1585825377274822747",
+      "messageId": "1585825490642665595",
+      "upload": "version-52ce6b53b208434f",
+      "at": "2026-12-25T01:04:18.766Z",
+      "manual": false
+    }
+  },
+  "lastCheckAt": "2026-12-25T01:38:23.917Z",
+  "lastError": "",
+  "lastNoChannelWarn": false,
+  "lastChannelId": "1585825377274822747"
+}

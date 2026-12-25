@@ -1,0 +1,25 @@
+{
+  "tickets": {
+    "1585831420159598634": {
+      "userId": "1395052867077017731",
+      "userTag": "gsmf.void",
+      "type": "support",
+      "openedAt": "2026-12-25T01:27:52.265Z",
+      "claimedBy": null
+    }
+  },
+  "closed": [
+    {
+      "channelId": "1585471596229951608",
+      "channelName": "support-0001-gsmfvoid",
+      "userId": "1395052867077017731",
+      "type": "support",
+      "closedBy": "1395052867077017731",
+      "closedAt": "2026-12-24T01:38:17.011Z",
+      "messages": 2
+    }
+  ],
+  "counters": {
+    "nextTicket": 2
+  }
+}

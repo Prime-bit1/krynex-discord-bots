@@ -1,0 +1,21 @@
+{
+  "lastAnnouncedVersion": "2.3.4",
+  "announcedVersions": {
+    "2.3.2": {
+      "channelId": "1585465574832734288",
+      "messageId": "1585465706382889074",
+      "at": "2026-12-24T01:14:41.299Z",
+      "manual": false
+    },
+    "2.3.4": {
+      "channelId": "1585825374930075810",
+      "messageId": "1585825490038693900",
+      "at": "2026-12-25T01:04:18.405Z",
+      "manual": false
+    }
+  },
+  "lastCheckAt": "2026-12-25T01:38:22.958Z",
+  "lastError": "",
+  "lastNoChannelWarn": false,
+  "lastChannelId": "1585825374930075810"
+}

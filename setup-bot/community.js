@@ -12,7 +12,8 @@ import {
 import { dataPath, makeLogger } from '../shared/env.js';
 import { JsonStore } from '../shared/state.js';
 import { loadSetupResult } from '../shared/setupResult.js';
-import { isFounderOrAdmin } from '../shared/staff.js';
+import { findRole, isFounderOrAdmin } from '../shared/staff.js';
+import { PING_ROLE_BUTTONS } from './automation.js';
 
 const log = makeLogger('giveaways');
 const store = new JsonStore(dataPath('giveaway-store.json'), { nextId: 1, giveaways: {} });
@@ -402,6 +403,35 @@ async function tick(client) {
  * Attach giveaway command, buttons and the auto-end timer to the bot client.
  * Unrelated commands/buttons are ignored.
  */
+async function handlePingRole(interaction) {
+  const button = PING_ROLE_BUTTONS.find(b => b.id.toLowerCase() === String(interaction.customId || '').toLowerCase());
+  if (!button) return;
+  const guild = interaction.guild;
+  if (!guild) return;
+  const role = findRole(guild, button.role);
+  if (!role) {
+    await interaction.reply({ content: `The ${button.role} ping role is missing — run /setup to restore it.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const member = await guild.members.fetch(interaction.user.id).catch(() => null);
+  if (!member) {
+    await interaction.reply({ content: 'Could not find your server membership.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const has = member.roles.cache.has(role.id);
+  try {
+    if (has) await member.roles.remove(role, 'KRYNEX ping role toggle');
+    else await member.roles.add(role, 'KRYNEX ping role toggle');
+  } catch (e) {
+    await interaction.reply({ content: `Could not update your ping role: ${errText(e)}`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+  await interaction.reply({
+    content: has ? `🔕 Removed ${role} — you will no longer be pinged for ${button.label}.` : `🔔 Added ${role} — you will be pinged for ${button.label}.`,
+    flags: MessageFlags.Ephemeral
+  });
+}
+
 export function attachCommunity(client) {
   client.on(Events.InteractionCreate, async interaction => {
     try {
@@ -411,6 +441,9 @@ export function attachCommunity(client) {
       }
       if (interaction.isButton() && String(interaction.customId || '').startsWith(GIVEAWAY_ID_PREFIX)) {
         await handleGiveawayButton(interaction);
+      }
+      if (interaction.isButton() && String(interaction.customId || '').startsWith('krynex:ping:')) {
+        await handlePingRole(interaction);
       }
     } catch (e) {
       log.error('giveaway interaction failed:', e);

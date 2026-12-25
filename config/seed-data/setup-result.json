@@ -1,0 +1,101 @@
+{
+  "guildId": "1585799036168835245",
+  "guildName": "Krynex",
+  "appliedAt": "2026-12-25T01:04:02.277Z",
+  "appliedBy": {
+    "id": "cli",
+    "tag": "npm run apply-setup"
+  },
+  "channels": {
+    "cat:info": "1585825348308705310",
+    "cat:community": "1585799038329032704",
+    "cat:updates": "1585825350796185772",
+    "cat:tickets": "1585825352897527951",
+    "cat:voice": "1585799038329032705",
+    "cat:staff": "1585825356164632607",
+    "rules": "1585825359981445313",
+    "announcements": "1585825361499914340",
+    "verify": "1585825363232297031",
+    "general": "1585827604391272458",
+    "media": "1585825366897860758",
+    "suggestions": "1585825368235974668",
+    "commands": "1585825371595612261",
+    "krynexUpdates": "1585825374930075810",
+    "robloxUpdates": "1585825377274822747",
+    "tickets": "1585825379048886394",
+    "voiceGeneral": "1585825383616479265",
+    "voiceChill": "1585825385285943507",
+    "voiceStaff": "1585825386640580688",
+    "staffChat": "1585825387873697824",
+    "honeypot": "1585825391631802408",
+    "giveaways": "1585825373323534477",
+    "ticketLogs": "1585825382383493262"
+  },
+  "roles": {
+    "Founder": "1585825335872848037",
+    "Admin": "1585825337005056131",
+    "Moderator": "1585825338154287116",
+    "Support": "1585825339328954411",
+    "Bots": "1585825340586991647",
+    "Updates": "1585825341853794314",
+    "Roblox": "1585825343405555834",
+    "Member": "1585825344752062595",
+    "Unverified": "1585825346056618166",
+    "@everyone": "1585799036168835245"
+  },
+  "panels": {
+    "verify": {
+      "channelId": "1585825363232297031",
+      "messageId": "1585825408018948098",
+      "created": true
+    },
+    "tickets": {
+      "channelId": "1585825379048886394",
+      "messageId": "1585825409784619081",
+      "created": true
+    },
+    "rules": {
+      "channelId": "1585825359981445313",
+      "messageId": "1585825413932785735",
+      "created": true
+    },
+    "announcements": {
+      "channelId": "1585825361499914340",
+      "messageId": "1585825417372106814",
+      "created": true
+    },
+    "giveaways": {
+      "channelId": "1585825373323534477",
+      "messageId": "1585825418538389548",
+      "created": true
+    },
+    "commands": {
+      "channelId": "1585825371595612261",
+      "messageId": "1585825420761370660",
+      "created": true
+    },
+    "honeypot": {
+      "channelId": "1585825391631802408",
+      "messageId": "1585833753878593659",
+      "created": false,
+      "edited": false
+    }
+  },
+  "stats": {
+    "rolesCreated": 9,
+    "categoriesCreated": 4,
+    "channelsCreated": 19,
+    "automodRules": 4,
+    "hardened": [
+      "verificationLevel",
+      "explicitContentFilter"
+    ],
+    "hardeningNotes": [
+      "mfa_level: enable \"Require 2FA for moderation\" in Server Settings → Moderation (owner only; not settable by bots)"
+    ]
+  },
+  "updatedAt": "2026-12-25T01:37:08.703Z",
+  "inviteUrl": "https://discord.gg/7pch99UDcP",
+  "inviteChannelId": "1585825363232297031",
+  "botId": "1585800101685891235"
+}

@@ -71,11 +71,14 @@ function lowerKey(name) {
 }
 
 async function modLogsChannel(guild) {
-  return resolveGuildChannel(guild, 'modLogs', 'mod-logs');
+  return (await resolveGuildChannel(guild, 'modLogs', 'mod-logs'))
+    || (await resolveGuildChannel(guild, 'ticketLogs', 'ticket-logs'))
+    || (await resolveGuildChannel(guild, 'staffChat', 'staff-chat'));
 }
 
 async function ticketLogsChannel(guild) {
-  return resolveGuildChannel(guild, 'ticketLogs', 'ticket-logs');
+  return (await resolveGuildChannel(guild, 'ticketLogs', 'ticket-logs'))
+    || (await resolveGuildChannel(guild, 'modLogs', 'mod-logs'));
 }
 
 async function logMod(guild, embed, files = []) {
@@ -451,6 +454,37 @@ async function verifyMember(interaction) {
 
 // ── honeypot ─────────────────────────────────────────────────────────────
 
+const honeypotInFlight = new Set();
+const HONEYPOT_REASON = 'KRYNEX honeypot: posted in trap channel';
+
+/**
+ * Softban = ban (deletes recent messages) followed immediately by unban.
+ * The member is removed from the server but can rejoin with a fresh invite;
+ * unlike a hard ban it does not stay on the ban list.
+ */
+export async function softbanMember(guild, member, reason = HONEYPOT_REASON, opts = {}) {
+  const attempts = Number.isInteger(opts.attempts) ? Math.max(1, opts.attempts) : 3;
+  const retryDelayMs = Number.isFinite(opts.retryDelayMs) ? Math.max(0, opts.retryDelayMs) : 350;
+  try {
+    await member.ban({ deleteMessageSeconds: 86400, reason });
+  } catch (e) {
+    return { ok: false, action: `ban failed (${errText(e)})`, banned: false };
+  }
+  let lastError = '';
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      await guild.members.unban(member.id, `${reason} (softban)`);
+      return { ok: true, action: 'softbanned', banned: true };
+    } catch (e) {
+      lastError = errText(e);
+      if (attempt + 1 < attempts && retryDelayMs > 0) {
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+      }
+    }
+  }
+  return { ok: true, action: `banned (unban failed: ${lastError})`, banned: true, unbanFailed: true };
+}
+
 async function onHoneypot(message) {
   const guild = message.guild;
   const member = message.member || await guild.members.fetch(message.author.id).catch(() => null);
@@ -458,14 +492,24 @@ async function onHoneypot(message) {
   if (member.id === guild.ownerId || isStaff(member)) return;
   const content = (message.content || '').slice(0, 1000);
   const deleted = await message.delete().then(() => true).catch(() => false);
+
+  const flightKey = `${guild.id}:${member.id}`;
+  if (honeypotInFlight.has(flightKey)) return;
+  honeypotInFlight.add(flightKey);
+
   let action = 'timed out for 24h';
   try {
-    await member.ban({ deleteMessageSeconds: 86400, reason: 'KRYNEX honeypot: posted in trap channel' });
-    action = 'banned';
-  } catch (e) {
-    log.warn('honeypot ban failed, falling back to timeout:', errText(e));
-    try { await member.timeout(24 * 60 * 60 * 1000, 'KRYNEX honeypot: posted in trap channel'); }
-    catch (e2) { action = `not removed (${errText(e2)})`; }
+    const res = await softbanMember(guild, member, HONEYPOT_REASON);
+    action = res.action;
+    if (!res.ok) {
+      log.warn(`honeypot softban failed (${res.action}), falling back to timeout`);
+      try { await member.timeout(24 * 60 * 60 * 1000, HONEYPOT_REASON); }
+      catch (e2) { action = `not removed (${errText(e2)})`; }
+    } else if (res.unbanFailed) {
+      log.warn(`honeypot softban unban failed for ${member.user.tag} (${member.id}): left banned`);
+    }
+  } finally {
+    honeypotInFlight.delete(flightKey);
   }
   log.warn(`honeypot triggered by ${member.user.tag} (${member.id}) in #${message.channel.name}: ${action}`);
   await logMod(guild, new EmbedBuilder()

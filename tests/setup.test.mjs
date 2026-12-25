@@ -155,10 +155,11 @@ test('plan overwrites are complete: all roles, explicit allow or deny on every p
   assert.equal(perms('giveaways', 'Member').SendMessages, false);
   assert.equal(perms('giveaways', 'Member').AddReactions, true);
   assert.equal(perms('giveaways', 'Bots').SendMessages, true);
-  // Honeypot trap: members can see and post (it's hidden from unverified), staff cannot type, bots can.
+  // Honeypot trap: members can see bait + post (hidden from unverified), staff cannot type, bots can.
   assert.equal(perms('honeypot', '@everyone').ViewChannel, false);
   assert.equal(perms('honeypot', 'Unverified').ViewChannel, false);
   assert.equal(perms('honeypot', 'Member').ViewChannel, true);
+  assert.equal(perms('honeypot', 'Member').ReadMessageHistory, true);
   assert.equal(perms('honeypot', 'Member').SendMessages, true);
   assert.equal(perms('honeypot', 'Founder').SendMessages, false);
   assert.equal(perms('honeypot', 'Founder').ViewChannel, true);

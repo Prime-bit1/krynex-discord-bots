@@ -21,6 +21,7 @@ import { attachProtector, protectorCommands } from './protector.js';
 import { attachCommunity, giveawayCommand } from './community.js';
 import { attachModeration, moderationCommands } from './moderation.js';
 import { attachSecurity, securityCommands, buildStatusEmbed } from './security.js';
+import { attachDownloadGuard } from './download-guard.js';
 
 loadEnv();
 const log = makeLogger('setup-bot');
@@ -301,6 +302,7 @@ attachProtector(client);
 attachCommunity(client);
 attachModeration(client);
 attachSecurity(client);
+attachDownloadGuard(client);
 
 async function deploySlashCommands() {
   const guilds = [...client.guilds.cache.values()];

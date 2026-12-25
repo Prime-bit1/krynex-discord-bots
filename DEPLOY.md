@@ -16,14 +16,18 @@ Tokens stehen **nur** in `discord-bots/.env` (lokal, per `.gitignore` ausgeschlo
 
 1. **Krynex (Hauptbot) zuerst** — er braucht Administrator, damit `/setup` Rollen, Channels und Rechte setzen kann:
 
-   https://discord.com/api/oauth2/authorize?client_id=1585800101685891235&permissions=8&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
+   https://discord.com/api/oauth2/authorize?client_id=1585800101685891235&permissions=8&scope=bot%20applications.commands&guild_id=1585799036168835245&disable_guild_select=true
 
 2. Im Server `/setup` ausführen (nur Founder/Admin). Der Bot baut alles auf: Rollen, Kategorien, Channels, AutoMod, Verify-/Ticket-Panels, `#ticket-logs`, Rechte (nur Founder/Admin schreiben in `#announcements`), legt einen permanenten Server-Invite an und postet danach **Invite-Buttons** für die zwei Update-Bots.
 
 3. Alternativ die zwei Update-Bots direkt einladen (Rechte: Nachrichten senden, Links einbetten, Reaktionen):
 
-   - Krynex Updates: https://discord.com/api/oauth2/authorize?client_id=1585799321570250865&permissions=85056&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
-   - Roblox Updates: https://discord.com/api/oauth2/authorize?client_id=1585799807191093422&permissions=85056&scope=bot%20applications.commands&guild_id=1585458371614482545&disable_guild_select=true
+   - Krynex Updates: https://discord.com/api/oauth2/authorize?client_id=1585799321570250865&permissions=85056&scope=bot%20applications.commands&guild_id=1585799036168835245&disable_guild_select=true
+   - Roblox Updates: https://discord.com/api/oauth2/authorize?client_id=1585799807191093422&permissions=85056&scope=bot%20applications.commands&guild_id=1585799036168835245&disable_guild_select=true
+
+Aktiver Server: **Krynex** (`1585799036168835245`) · permanenter Invite: **https://discord.gg/7pch99UDcP** (auf `#verify`) · Website: **https://prime-bit1.github.io/krynex/**
+
+Hinweis: Falls ein Bot-Link „Invalid“ zeigt oder der Autorisieren-Button grau bleibt, fehlt in der App unter **Developer Portal → Installation → Default Install Settings → Guild Install** der Scope `bot`. Die drei Apps sind bereits auf `bot` + `applications.commands` gesetzt.
 
 Nach dem Einladen verbinden sich die Bots mit den Channels aus `data/setup-result.json` (bei Cloud-Hosting nach `/setup` einmal neu starten, damit die State-Datei frisch geladen wird).
 
@@ -90,7 +94,7 @@ DISCORD_ROBLOX_CHANNEL_ID=<#roblox-updates>
 DISCORD_ROBLOX_ROLE_ID=<Rolle Roblox>
 ```
 
-Hinweis: Auf Hostern ohne persistentes Volume gehen `data/setup-result.json`, Giveaway-/Ticket-State und die lokalen Transcript-Dateien bei einem Redeploy verloren — Discord-Channels und Nachrichten bleiben, und die Bots finden ihre Channels/Rollen über Namen bzw. die Env-IDs wieder. Ein bereits bezahltes kleines Volume oder der eigene PC (`scripts/install-persistent.ps1`) erhält den State dauerhaft.
+Hinweis: Auf Hostern mit flüchtigem `data/` legt der Start automatisch die Version aus `config/seed-data/` an (Setup-Ergebnis mit Guild-/Channel-/Rollen-IDs, Update-Feed- und Roblox-Baseline, offene Tickets), sodass Feeds nicht doppelt posten und Panels/Tickets sofort funktionieren. Bestehende Dateien werden nie überschrieben. Giveaway-/Ticket-Fortschritt und Transcript-Dateien auf einem flüchtigen Host gehen bei einem Redeploy verloren — Discord-Channels und Nachrichten bleiben. Ein kleines persistentes Volume oder der eigene PC (`scripts/install-persistent.ps1`) erhält den State dauerhaft.
 
 Jeder Push auf `main` deployt automatisch neu. Die Bots laufen rund um die Uhr, unabhängig von deinem PC.
 

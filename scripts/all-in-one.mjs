@@ -10,10 +10,12 @@
  * Entry file on the host: scripts/all-in-one.mjs
  */
 import { loadEnv, makeLogger } from '../shared/env.js';
+import { seedDataDir } from './seed-data.mjs';
 
 loadEnv();
 const log = makeLogger('all-in-one');
 log.info('starting KRYNEX Setup + Update Feed + Roblox Watch in one process');
+seedDataDir();
 
 process.on('unhandledRejection', e => log.error('unhandledRejection:', e));
 process.on('uncaughtException', e => log.error('uncaughtException:', e));

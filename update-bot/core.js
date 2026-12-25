@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { fetchJson } from '../shared/http.js';
-import { compareVersions, loaderUrl, looksLikeManifest, manifestUrl, shortVersion, siteUrl, versionLabel } from '../shared/manifest.js';
+import { compareVersions, looksLikeManifest, manifestUrl, shortVersion, siteUrl, versionLabel } from '../shared/manifest.js';
 import { verifyManifestSignature } from '../shared/verify.js';
 
 export const EMBED_COLOR = 0x8b5cf6;
@@ -31,14 +31,13 @@ export function buildUpdateEmbed(man, opts = {}) {
     .setDescription(
       `A new signed **KRYNEX** build was published — version **${label}** is ready.\n` +
       `**Already have KRYNEX?** Simply restart the executor and install the update directly inside the app — no re-download needed.\n` +
-      `New here or prefer a fresh install? [Open the KRYNEX website](${site}) · [Download KRYNEX Loader](${opts.loader || loaderUrl()})`
+      `New here or prefer a fresh install? [Open the KRYNEX website](${site}) — downloads and access run through the website only.`
     )
     .addFields(
       { name: 'Version', value: `\`${label}\`${shortVersion(man.version) ? ` · v${shortVersion(man.version)}` : ''}`, inline: true },
       { name: 'Published', value: fmtDate(man.publishedAt) || 'Just now', inline: true },
       { name: 'Package size', value: fmtSize(man.size), inline: true },
       { name: "What's new", value: changelog.slice(0, 1024), inline: false },
-      { name: 'Released package', value: `[${String(man.url).split('/').pop().split('?')[0] || 'download'}](${man.url})`, inline: true },
       { name: 'SHA-256', value: `\`${String(man.sha256 || '').slice(0, 22)}…\``, inline: true }
     )
     .setFooter({ text: 'KRYNEX Publisher · RSA-3072 signed manifest · SHA-256 verified' });
@@ -51,11 +50,9 @@ export function buildUpdateEmbed(man, opts = {}) {
 
 export function buildUpdateButtons(opts = {}) {
   const site = opts.site || siteUrl();
-  const loader = opts.loader || loaderUrl();
   try {
     return new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setLabel('Open website').setStyle(ButtonStyle.Link).setURL(site),
-      new ButtonBuilder().setLabel('Download Loader').setStyle(ButtonStyle.Link).setURL(loader)
+      new ButtonBuilder().setLabel('Open KRYNEX website').setStyle(ButtonStyle.Link).setURL(site)
     );
   } catch {
     return null;
@@ -129,10 +126,10 @@ export async function checkAndAnnounce({ client, store, log, resolveChannel, for
   const mentionRole = ping && target.roleId && /^\d{15,25}$/.test(String(target.roleId)) ? String(target.roleId) : '';
   const payload = {
     content: mentionRole ? `<@&${mentionRole}> — a new KRYNEX release is available.` : '',
-    embeds: [buildUpdateEmbed(man, { site: siteUrl(), loader: loaderUrl() })],
+    embeds: [buildUpdateEmbed(man, { site: siteUrl() })],
     allowedMentions: mentionRole ? { parse: [], roles: [mentionRole] } : { parse: [] }
   };
-  const row = buildUpdateButtons();
+  const row = buildUpdateButtons({ site: siteUrl() });
   if (row) payload.components = [row];
 
   const sent = await channel.send(payload);
