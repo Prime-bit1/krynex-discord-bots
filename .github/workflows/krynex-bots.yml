@@ -1,4 +1,4 @@
-name: krynex-bots
+﻿name: krynex-bots
 
 # Keeps the three KRYNEX bots online 24/7 without a PC:
 # every scheduled run keeps the gateway connections alive for ~5h45m, and the
@@ -8,7 +8,7 @@ name: krynex-bots
 
 on:
   schedule:
-    - cron: '0 */5 * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
