@@ -41,13 +41,14 @@ try {
   }
   const full = await guild.fetch();
   log.info(`applying /setup plan in ${full.name} (${full.id})`);
-  const { plan, result, protection, hardening, posted } = await runSetup(full, {
+  const { plan, result, protection, hardening, posted, invite } = await runSetup(full, {
     botClientIds,
     inviteBots: true,
     appliedBy: { id: 'cli', tag: 'npm run apply-setup' }
   });
   console.log(JSON.stringify({
     guild: { id: full.id, name: full.name },
+    inviteUrl: invite?.url || null,
     stats: plan.stats,
     rolesCreated: result.rolesCreated,
     rolesExisting: result.rolesExisting,

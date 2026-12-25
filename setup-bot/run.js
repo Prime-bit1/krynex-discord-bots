@@ -27,11 +27,28 @@ export async function runSetup(guild, { botClientIds = {}, inviteBots = true, ap
   result.panels = posted.panels;
   result.panelErrors = posted.errors;
 
+  let invite = null;
+  try {
+    const inviteChannelId = result.channelIds.welcome || result.channelIds.general;
+    const inviteChannel = inviteChannelId
+      ? (guild.channels.cache.get(inviteChannelId) || await guild.channels.fetch(inviteChannelId).catch(() => null))
+      : null;
+    if (inviteChannel) {
+      invite = await guild.invites.create(inviteChannel.id, {
+        maxAge: 0, maxUses: 0, unique: false, reason: 'KRYNEX community invite'
+      });
+    }
+  } catch (e) {
+    onProgress?.({ text: 'Could not create invite: ' + (e?.message || e), done: 0, total: 0 });
+  }
+
   saveSetupResult({
     guildId: guild.id,
     guildName: guild.name,
     appliedAt: new Date().toISOString(),
     appliedBy: appliedBy ? { id: appliedBy.id, tag: appliedBy.tag } : null,
+    inviteUrl: invite?.url || null,
+    inviteChannelId: invite?.channelId || null,
     channels: { ...result.channelIds },
     roles: { ...result.roleIds },
     panels: { ...posted.panels },
@@ -45,5 +62,5 @@ export async function runSetup(guild, { botClientIds = {}, inviteBots = true, ap
     }
   });
 
-  return { plan, result, protection, hardening, posted };
+  return { plan, result, protection, hardening, posted, invite };
 }

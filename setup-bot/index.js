@@ -204,7 +204,7 @@ async function handleSetup(interaction) {
   });
 
   try {
-    const { plan, result: res, protection, hardening, posted } = await runSetup(guild, {
+    const { plan, result: res, protection, hardening, posted, invite } = await runSetup(guild, {
       botClientIds: botClientIds(),
       inviteBots: withInvites,
       appliedBy: { id: interaction.user.id, tag: interaction.user.tag }
@@ -214,8 +214,12 @@ async function handleSetup(interaction) {
     for (const err of [...res.errors, ...protection.errors, ...posted.errors]) log.warn(`setup issue: ${err}`);
 
     const row = inviteRow(plan, guild.id);
+    const embed = resultEmbed(guild, plan, res, protection, posted, hardening);
+    if (invite?.url) {
+      embed.addFields({ name: '🔗 Permanent server invite', value: invite.url, inline: false });
+    }
     await interaction.editReply({
-      embeds: [resultEmbed(guild, plan, res, protection, posted, hardening)],
+      embeds: [embed],
       components: row ? [row] : []
     });
   } catch (e) {
